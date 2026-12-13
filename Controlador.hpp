@@ -5,6 +5,7 @@
 #include "Pila.hpp"
 #include "Lista.hpp"
 #include "Paciente.hpp"
+#include "Arbol.hpp"
 
 
 /*A: generar 12 pacientes y amlacenarlos en la pila de pacientes (hasta 48) 
@@ -19,6 +20,14 @@
  * J: muestra los pacientes en la lista de hernias 
  * K:busca en las listas y muestra los 2 pacientes siguientes: el de apendicitis mas grave y el de la hernia mas grave 
  * L: reiniciar el programa a su estado original
+ * M: crear y dibujar el ABB en consola 
+ * N: mostrar los pacientes con apendicitis ordenados por numero de habitacion en orden ascendente 
+ * O: mostrar los pacientes con hernias ordenados por numero de habitacion en orden ascendente 
+ * P: mostrar los datos de todos los pacientes recorriendo el arbol en inorden 
+ * Q: buscar en el ABB los pacientes con apendicitis de la habitacion cuyo numero es el mayor y el menor y los de hernias igual 
+ * R: contar el numero de pacientes almacenados en el ABB cuyos numeros de habitacion son impares 
+ * T: mostrar los pacientes que se encuentran almacenados en un nodo hoja 
+ * U: eliminar un paciente indicado por su numero de habitacion (se pide por consola) y mostrar el arbol resultante 
 */
 class Controlador 
 {
@@ -30,6 +39,7 @@ class Controlador
 		Cola cola_D; 
 		Lista lista_apendicitis;
 		Lista lista_hernias;
+		Arbol arbol; //ABB del postoperatorio: pacientes en las habitaciones (raiz ficticia 200) 
 		
 	public: 
 		Controlador(); 
@@ -47,6 +57,14 @@ class Controlador
 		void opcionJ(); 
 		void opcionK(); 
 		void opcionL(); 
+		void opcionM(); 
+		void opcionN(); 
+		void opcionO(); 
+		void opcionP(); 
+		void opcionQ(); 
+		void opcionR(); 
+		void opcionT(); 
+		void opcionU(); 
 		void elegirOpcion(string opcion); 
 		
 }; 

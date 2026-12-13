@@ -103,6 +103,8 @@
       <File Name="Pila.cpp"/>
       <File Name="NodoPila.cpp"/>
       <File Name="Paciente.cpp"/>
+      <File Name="NodoArbol.cpp"/>
+      <File Name="Arbol.cpp"/>
     </VirtualDirectory>
     <VirtualDirectory Name="Header Files">
       <File Name="Controlador.hpp"/>
@@ -113,6 +115,8 @@
       <File Name="Cola.hpp"/>
       <File Name="NodoCola.hpp"/>
       <File Name="Paciente.hpp"/>
+      <File Name="NodoArbol.hpp"/>
+      <File Name="Arbol.hpp"/>
     </VirtualDirectory>
   </VirtualDirectory>
 </CodeLite_Project>

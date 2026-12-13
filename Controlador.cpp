@@ -14,6 +14,14 @@
  * J: muestra los pacientes en la lista de hernias 
  * K: busca en las listas y muestra los 2 pacientes siguientes: el de apendicitis mas grave y el de la hernia mas grave 
  * L: reiniciar el programa a su estado original Pacientes
+ * M: crear y dibujar el ABB en consola (los pacientes pasan de las listas de los quirofanos a las habitaciones)
+ * N: mostrar los pacientes con apendicitis ordenados por numero de habitacion en orden ascendente
+ * O: mostrar los pacientes con hernias ordenados por numero de habitacion en orden ascendente
+ * P: mostrar los datos de todos los pacientes recorriendo el arbol en inorden
+ * Q: buscar en el ABB los pacientes con apendicitis de la habitacion cuyo numero es el mayor y el menor y los de hernias igual
+ * R: contar el numero de pacientes almacenados en el ABB cuyos numeros de habitacion son impares
+ * T: mostrar los pacientes que se encuentran almacenados en un nodo hoja
+ * U: eliminar un paciente indicado por su numero de habitacion (se pide por consola) y mostrar el arbol resultante
  * 
 */
 
@@ -30,7 +38,7 @@ void Controlador::status()
 	cout << "Pacientes en la pila -> " << pila_pacientes.getLongitud() << "\n";
 	cout<<"Pacientes en las colas:"<<"\n\t\t"<<"Sala A-> "<<cola_A.getLongitud()<<"\t\t"<<"Sala B-> "<<cola_B.getLongitud()<<"\t\t"<<"Sala C-> "<<cola_C.getLongitud()<<"\t\t"<<"Sala D-> "<<cola_D.getLongitud()<<"\t\n";
 	cout<<"Pacientes en las listas:"<<"\n\t\t"<<"Quirofano Apendicitis-> "<<lista_apendicitis.getLongitud()<<"\t\t"<<"Quirofano hernias-> "<<lista_hernias.getLongitud()<<"\t\n\n"; 
-	cout<<"Pacientes en el arbol ->"<<0; //AQUI VA ABB.getLongitud PERO NO ESTA IMPLEMENTADO TODAVIA 
+	cout<<"Pacientes en el arbol -> "<<arbol.getLongitud(); //pacientes en las habitaciones del postoperatorio (ABB) 
 	cout << "\n\n------------------------------------------------------------------------------------------------------\n\n";
 	cout<<"A: Generar 12 pacientes de forma aleatoria y almacenarlos en la Pila.\n";
 	cout<<"B: Consultar todos los pacientes generados en la Pila (pendientes de entrar en las salas).\n";
@@ -44,6 +52,14 @@ void Controlador::status()
 	cout<<"J: Mostrar los pacientes que hay en el quirofano que atiende hernias.\n"; 
 	cout<<"K: Buscar en las listas el paciente con apendicitis de menor prioridad y el de hernia con mayor prioridad\n"; 
 	cout<<"L: Reiniciar el programa.\n";
+	cout<<"M: Crear y dibujar el ABB en consola.\n";
+	cout<<"N: Mostrar los datos de todos los pacientes con apendicitis ordenados por numero de habitacion en orden ascendente.\n";
+	cout<<"O: Mostrar los datos de todos los pacientes con hernias ordenados por numero de habitacion en orden ascendente.\n";
+	cout<<"P: Mostrar los datos de todos los pacientes recorriendo el arbol en inorden.\n";
+	cout<<"Q: Buscar en el ABB los pacientes con apendicitis de la habitacion cuyo numero es el mayor y cuyo numero es el menor y los pacientes con hernias de la habitacion cuyo numero es el mayor y cuyo numero es el menor.\n";
+	cout<<"R: Contar el numero de pacientes almacenados en el ABB cuyos numeros de habitacion son impares.\n";
+	cout<<"T: Mostrar los pacientes que se encuentran almacenados en un nodo hoja.\n";
+	cout<<"U: Eliminar un paciente indicado por su numero de habitacion (que se pide desde consola) y mostrar el arbol resultante tras la eliminacion de dicho paciente.\n";
 	cout<<"S: Salir.\n\n";
 	cout<<"Indique la opcion deseada: "; 
 }
@@ -289,6 +305,125 @@ void Controlador:: opcionL()
 	//reiniciamos: vaciamos las dos listas del quirofano (borrar libera todos los nodos)
 	lista_apendicitis.borrar(); 
 	lista_hernias.borrar(); 
+	arbol.borrar(); //y tambien el arbol del postoperatorio, para dejar el programa como al principio 
+}
+
+void Controlador:: opcionM()
+{
+	//M: crear y dibujar el ABB del postoperatorio
+	//la raiz es el paciente ficticio de la habitacion 200 y los pacientes pasan de las listas
+	//de los quirofanos al arbol, del ultimo al head (de mayor a menor id), para que el arbol
+	//quede con la misma forma que en el guion de la practica 
+	if(lista_apendicitis.getLongitud() == 0 && lista_hernias.getLongitud() == 0)
+	{
+		//no quedan pacientes en los quirofanos: si el arbol ya esta creado solo lo volvemos a dibujar 
+		if(arbol.vacio())
+			cout<<"\tNo hay pacientes en los quirofanos, no se puede crear el arbol\n"; 
+		else
+			arbol.dibujar(); 
+		return; 
+	}
+	arbol.borrar(); //empezamos el arbol de cero por si ya se habia creado antes 
+	arbol.insertarPacienteFicticio(); //raiz ficticia: habitacion 200 
+	while(lista_apendicitis.getLongitud() > 0)
+	{
+		arbol.insertar(lista_apendicitis.verUltimo()); //el id mas grave de la lista 
+		lista_apendicitis.eliminarUlitmo(); 
+	}
+	while(lista_hernias.getLongitud() > 0)
+	{
+		arbol.insertar(lista_hernias.verUltimo()); 
+		lista_hernias.eliminarUlitmo(); 
+	}
+	arbol.dibujar(); 
+}
+
+void Controlador:: opcionN()
+{
+	//N: apendicitis ordenados por habitacion ascendente: inorden directo del subarbol izquierdo 
+	arbol.mostrarApendicitis(); 
+}
+
+void Controlador:: opcionO()
+{
+	//O: hernias ordenados por habitacion ascendente: inorden directo del subarbol derecho 
+	arbol.mostrarHernias(); 
+}
+
+void Controlador:: opcionP()
+{
+	//P: todos los pacientes en inorden (sin incluir al paciente ficticio de la raiz) 
+	arbol.mostrarInorden(); 
+}
+
+void Controlador:: opcionQ()
+{
+	//Q: los 4 pacientes extremos: bajamos por el ABB al minimo/maximo de cada subarbol sin recorrerlo entero 
+	Paciente apendicitis_menor = arbol.encontrarHabitacion(true, false); 
+	Paciente apendicitis_mayor = arbol.encontrarHabitacion(true, true); 
+	Paciente hernias_menor = arbol.encontrarHabitacion(false, false); 
+	Paciente hernias_mayor = arbol.encontrarHabitacion(false, true); 
+	
+	cout<<"- Paciente con apendicitis de la habitacion cuyo numero es el menor:\n"; 
+	if(apendicitis_menor.getId() != -1)
+	{
+		cout<<"\t\t"; 
+		apendicitis_menor.saludarPacienteCola(); 
+	}
+	else
+		cout<<"\t\tNo hay pacientes de apendicitis en el arbol\n"; 
+	cout<<"- Paciente con apendicitis de la habitacion cuyo numero es el mayor:\n"; 
+	if(apendicitis_mayor.getId() != -1)
+	{
+		cout<<"\t\t"; 
+		apendicitis_mayor.saludarPacienteCola(); 
+	}
+	else
+		cout<<"\t\tNo hay pacientes de apendicitis en el arbol\n"; 
+	cout<<"- Paciente con hernias de la habitacion cuyo numero es el menor:\n"; 
+	if(hernias_menor.getId() != -1)
+	{
+		cout<<"\t\t"; 
+		hernias_menor.saludarPacienteCola(); 
+	}
+	else
+		cout<<"\t\tNo hay pacientes de hernias en el arbol\n"; 
+	cout<<"- Paciente con hernias de la habitacion cuyo numero es el mayor:\n"; 
+	if(hernias_mayor.getId() != -1)
+	{
+		cout<<"\t\t"; 
+		hernias_mayor.saludarPacienteCola(); 
+	}
+	else
+		cout<<"\t\tNo hay pacientes de hernias en el arbol\n"; 
+}
+
+void Controlador:: opcionR()
+{
+	//R: cuenta los pacientes con numero de habitacion impar almacenados en el ABB 
+	cout<<"Numero de pacientes cuyos numeros de habitacion son impares: "<<arbol.contarImpares()<<"\n"; 
+}
+
+void Controlador:: opcionT()
+{
+	//T: pacientes almacenados en nodos hoja (los que no tienen ningun hijo) 
+	arbol.mostrarHojas(); 
+}
+
+void Controlador:: opcionU()
+{
+	//U: eliminar un paciente por numero de habitacion, mostrando el arbol antes y despues 
+	int habitacion; 
+	if(arbol.vacio())
+	{
+		cout<<"\tEl arbol esta vacio\n"; 
+		return; 
+	}
+	cout<<"Indica la habitacion del paciente que quieres eliminar: "; 
+	cin>>habitacion; 
+	arbol.dibujar(); //arbol antes de eliminar 
+	if(arbol.eliminar(habitacion))
+		arbol.dibujar(); //arbol despues de eliminar (solo si se ha borrado alguien) 
 }
 
 void Controlador::elegirOpcion(string opcion) 
@@ -317,12 +452,27 @@ void Controlador::elegirOpcion(string opcion)
 		opcionK();
 	else if (opcion == "L")
 		opcionL();
+	else if (opcion == "M")
+		opcionM();
+	else if (opcion == "N")
+		opcionN();
+	else if (opcion == "O")
+		opcionO();
+	else if (opcion == "P")
+		opcionP();
+	else if (opcion == "Q")
+		opcionQ();
+	else if (opcion == "R")
+		opcionR();
+	else if (opcion == "T")
+		opcionT();
+	else if (opcion == "U")
+		opcionU();
 }
 
 Controlador::~Controlador()
 {
 	
 }
-		
 
 
